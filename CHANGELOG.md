@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Documentation
+- README: new **Tested Bluetooth proxies** list. Adds the M5Stack AtomS3
+  Lite (ESP32-S3), confirmed working by Paul Goffin (PaulDGAL), alongside
+  the M5Stack Atom Lite, and asks users to report other boards that work.
+
 ## [1.9.2] - 2026-11-21
 
 ### Fixed

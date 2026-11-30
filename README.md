@@ -31,7 +31,18 @@ This integration is a fork of [Blustery7752's hanchu-ess-ble](https://github.com
 - A Hanchu iESS battery storage system with a compatible inverter
 - Home Assistant with Bluetooth support, or a Bluetooth proxy
 - Home Assistant 2026.11 or newer uses the built-in **Marketplace** (Settings → Marketplace) to install community integrations; 2026.10 or older needs HACS installed
-- A Bluetooth proxy is **strongly recommended** for reliable connectivity — onboard Bluetooth on HA hardware has been reported as unreliable with this integration across multiple setups. Tested with the **M5Stack Atom Lite** running ESPHome's Bluetooth proxy firmware, placed within range of the inverter (available from The Pi Hut for around £10). If you plan to use individual battery pack monitoring, the same proxy needs to be within range of the battery packs too — other Bluetooth sources have not been verified reliable for this integration, including for the inverter itself.
+- A Bluetooth proxy is **strongly recommended** for reliable connectivity — onboard Bluetooth on HA hardware has been reported as unreliable with this integration across multiple setups. Use an ESP32 board running ESPHome's Bluetooth proxy firmware, placed within range of the inverter (see [Tested Bluetooth proxies](#tested-bluetooth-proxies) below). If you plan to use individual battery pack monitoring, the same proxy needs to be within range of the battery packs too — other Bluetooth sources have not been verified reliable for this integration, including for the inverter itself.
+
+### Tested Bluetooth proxies
+
+These boards have been confirmed working with this integration when running ESPHome's Bluetooth proxy firmware:
+
+| Board | Chip | Confirmed by |
+|---|---|---|
+| M5Stack Atom Lite | ESP32 (PICO-D4) | Maintainer and community users — the reference setup (around £10 from The Pi Hut) |
+| M5Stack AtomS3 Lite | ESP32-S3 | Paul Goffin (PaulDGAL), November 2026 |
+
+Got the integration working reliably on a different board? Please [open an issue](https://github.com/upton68/hanchu-ess-ble/issues) with the board, ESPHome version and roughly how long you've run it, and it'll be added here.
 
 ---
 
