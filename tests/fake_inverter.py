@@ -121,6 +121,10 @@ class FakeBleakClient:
         # Make the GATT write itself fail on these requests, as when the link
         # drops just as a request is sent. Maps request number -> error text.
         self.fail_send_on_request: dict[int, str] = {}
+        # Make start_notify fail with these error texts, one per connection
+        # (consumed in order), as when the services cache is stale.
+        self.fail_start_notify: list[str] = []
+        self.cache_clears = 0
         self._requests_this_connection = 0
 
     def connect(self, disconnected_callback=None) -> "FakeBleakClient":
@@ -138,7 +142,13 @@ class FakeBleakClient:
             self.disconnected_callback(self)
 
     async def start_notify(self, _uuid: str, handler) -> None:
+        if self.fail_start_notify:
+            raise BleakError(self.fail_start_notify.pop(0))
         self._handler = handler
+
+    async def clear_cache(self) -> bool:
+        self.cache_clears += 1
+        return True
 
     async def stop_notify(self, _uuid: str) -> None:
         if not self.is_connected:

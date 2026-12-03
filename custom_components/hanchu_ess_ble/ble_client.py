@@ -58,6 +58,21 @@ _CLOSE_TIMEOUT = 10.0
 # fails straight away instead of sitting out its full timeout.
 _LINK_LOST = object()
 
+# GATT error 1 ("Invalid handle") means the cached service table no longer
+# matches the logger (e.g. after a logger firmware update): the proxy asks
+# for a handle the device doesn't have. Retrying with the same cache can't
+# succeed, so the cache is cleared and services are rediscovered next time.
+# "Characteristic ... was not found" is deliberately NOT included: the soak
+# test showed it also appears on an ordinary link drop, and clearing the
+# cache there would force a needless full rediscovery.
+_STALE_GATT_CACHE_MARKERS = ("invalid handle",)
+
+
+def _is_stale_gatt_cache_error(err: BaseException) -> bool:
+    """Return True if a GATT error points at a stale services cache."""
+    text = str(err).lower()
+    return any(marker in text for marker in _STALE_GATT_CACHE_MARKERS)
+
 
 class HanchuLinkLostError(BleakError):
     """The BLE link dropped in the middle of an operation."""
@@ -80,6 +95,7 @@ class HanchuBleStats:
     operation_timeouts: int = 0
     read_retries: int = 0
     read_retries_succeeded: int = 0
+    cache_clears: int = 0
     last_error: str | None = None
 
 
@@ -507,9 +523,40 @@ class HanchuBleClient:
             )
         except BleakError as err:
             self.stats.link_drops += 1
+            await self._async_clear_cache_if_stale(client, err)
             raise HanchuLinkLostError(
                 f"BLE link dropped while starting notifications: {err}"
             ) from err
+
+    async def _async_clear_cache_if_stale(
+        self, client: BleakClient, err: BaseException
+    ) -> None:
+        """Clear the GATT services cache when an error shows it is stale.
+
+        With an ESPHome proxy this clears both Home Assistant's cached
+        services and the proxy's own (NVS) cache for this address, so the
+        retry rediscovers the logger's real handle table. Never raises.
+        """
+        if not _is_stale_gatt_cache_error(err):
+            return
+        clear_cache = getattr(client, "clear_cache", None)
+        if clear_cache is None:
+            return
+        try:
+            cleared = await clear_cache()
+        except Exception:  # best effort only
+            _LOGGER.debug(
+                "Failed to clear GATT cache for address=%s", self.address, exc_info=True
+            )
+            return
+        self.stats.cache_clears += 1
+        _LOGGER.warning(
+            "Hanchu BLE GATT services cache looked stale for address=%s (%s); "
+            "cleared it (result=%s) so services are rediscovered",
+            self.address,
+            err,
+            cleared,
+        )
 
     async def _async_stop_notify(self, client: BleakClient) -> None:
         """Stop notifications if possible."""
@@ -537,6 +584,7 @@ class HanchuBleClient:
             )
         except BleakError as err:
             self.stats.link_drops += 1
+            await self._async_clear_cache_if_stale(client, err)
             raise HanchuLinkLostError(
                 f"BLE link dropped while sending {step}: {err}"
             ) from err

@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed
+- Inverter reads stuck failing with "Bluetooth GATT Error ... error=1
+  description=Invalid handle" while starting notifications. This means the
+  cached GATT services no longer match the logger (for example after a
+  logger firmware update), so retries could never succeed. The client now
+  clears the services cache (Home Assistant's and, with an ESPHome proxy,
+  the proxy's own) when it sees this error, and the retry rediscovers the
+  logger's services. A new `cache_clears` count appears in diagnostics.
+
 ### Documentation
 - README: new **Tested Bluetooth proxies** list. Adds the M5Stack AtomS3
   Lite (ESP32-S3), confirmed working by Paul Goffin (PaulDGAL), alongside
