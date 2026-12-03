@@ -356,3 +356,41 @@ async def test_failed_send_during_write_is_not_retried(client, bleak, logger):
             await client.async_write_values([("P100", 1), ("P101", 2)])
     assert connect.await_count == 1
     assert logger.write_requests == [("P100", 1)]
+
+
+# --- Stale GATT services cache (inverter "Invalid handle", 2 Dec) -------------
+
+INVALID_HANDLE = (
+    "Bluetooth GATT Error address=94:E6:86:1D:6D:8E handle=45 error=1 "
+    "description=Invalid handle"
+)
+
+
+@pytest.mark.usefixtures("fast_retry")
+async def test_invalid_handle_on_notify_clears_cache_and_retry_succeeds(client, bleak):
+    bleak.fail_start_notify = [INVALID_HANDLE]
+    with patched_ble(bleak) as connect:
+        reply = await client.async_read_values(["P071"])
+    assert reply.as_dict()["P071"] == 64
+    assert connect.await_count == 2
+    assert bleak.cache_clears == 1
+    assert client.stats.cache_clears == 1
+    assert client.stats.read_retries_succeeded == 1
+
+
+@pytest.mark.usefixtures("fast_retry")
+async def test_invalid_handle_on_send_clears_cache(client, bleak, many_keys):
+    bleak.fail_send_on_request = {2: INVALID_HANDLE}
+    with patched_ble(bleak):
+        await client.async_read_values(many_keys)
+    assert bleak.cache_clears == 1
+
+
+@pytest.mark.usefixtures("fast_retry")
+@pytest.mark.parametrize("message", SEND_ERRORS)
+async def test_ordinary_link_drops_do_not_clear_cache(client, bleak, many_keys, message):
+    bleak.fail_send_on_request = {2: message}
+    with patched_ble(bleak):
+        await client.async_read_values(many_keys)
+    assert bleak.cache_clears == 0
+    assert client.stats.cache_clears == 0

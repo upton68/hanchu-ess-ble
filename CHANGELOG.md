@@ -24,6 +24,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   says so, instead of showing an empty inverter list.
 - A battery already added to one entry is no longer offered in another
   entry's battery list.
+  
+## [1.9.3] - 2026-12-03
+
+### Fixed
+- Inverter reads stuck failing with "Bluetooth GATT Error ... error=1
+  description=Invalid handle" while starting notifications. This means the
+  cached GATT services no longer match the logger (for example after a
+  logger firmware update), so retries could never succeed. The client now
+  clears the services cache (Home Assistant's and, with an ESPHome proxy,
+  the proxy's own) when it sees this error, and the retry rediscovers the
+  logger's services. A new `cache_clears` count appears in diagnostics.
+
+### Documentation
+- README: new **Tested Bluetooth proxies** list. Adds the M5Stack AtomS3
+  Lite (ESP32-S3), confirmed working by Paul Goffin (PaulDGAL), alongside
+  the M5Stack Atom Lite, and asks users to report other boards that work.
 
 ## [1.9.2] - 2026-11-21
 
@@ -396,7 +412,8 @@ hardware types.
   sensors
 
 
-[Unreleased]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.2...HEAD
+[Unreleased]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.3...HEAD
+[1.9.3]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/upton68/hanchu-ess-ble/compare/v1.8.1...v1.9.0
