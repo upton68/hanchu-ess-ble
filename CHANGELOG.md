@@ -6,6 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Added
+- **Battery-only systems**: Hanchu batteries with a third-party inverter
+  (e.g. LuxPower) can now be added on their own, as in the cloud
+  integration's 2.6.0. When no Hanchu inverter is in range during setup,
+  the Hanchu batteries that are (`HC:L101…`) are offered instead. Each
+  battery is its own device with the full per-pack sensor set. No inverter
+  sensors or controls in this mode. Batteries are polled one after another
+  every 60 seconds by default, changeable under **Configure** (60–3600
+  seconds).
+- `read_registers` can read a battery on a battery-only system (set
+  `battery_address`).
+- Diagnostics say which mode the entry is in.
+
+### Changed
+- Adding the integration with no Hanchu inverter or battery in range now
+  says so, instead of showing an empty inverter list.
+- A battery already added to one entry is no longer offered in another
+  entry's battery list.
+
+### Documentation
+- README: new **Setup time** section explaining why Hanchu ESS BLE often
+  shows among the slowest integrations in Home Assistant 2026.12's setup
+  times (setup waits for a first BLE read from the inverter and each
+  battery), and **Reporting Problems** now asks for the integration's
+  Health dialog on 2026.12 or newer.
+  
 ## [1.9.3] - 2026-12-03
 
 ### Fixed
