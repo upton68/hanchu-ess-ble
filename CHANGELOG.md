@@ -24,6 +24,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   says so, instead of showing an empty inverter list.
 - A battery already added to one entry is no longer offered in another
   entry's battery list.
+
+### Documentation
+- README: new **Setup time** section explaining why Hanchu ESS BLE often
+  shows among the slowest integrations in Home Assistant 2026.12's setup
+  times (setup waits for a first BLE read from the inverter and each
+  battery), and **Reporting Problems** now asks for the integration's
+  health information on 2026.12 or newer.
   
 ## [1.9.3] - 2026-12-03
 
