@@ -30,7 +30,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   shows among the slowest integrations in Home Assistant 2026.12's setup
   times (setup waits for a first BLE read from the inverter and each
   battery), and **Reporting Problems** now asks for the integration's
-  health information on 2026.12 or newer.
+  Health dialog on 2026.12 or newer.
   
 ## [1.9.3] - 2026-12-03
 

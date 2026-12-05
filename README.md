@@ -412,7 +412,7 @@ On a [battery-only system](#battery-only-systems) the batteries are the only dat
 
 Setting up the integration waits for a first BLE read from each device before the entry finishes loading: the inverter, then each configured battery pack in turn (on a battery-only system, just the packs in turn). On a healthy system this takes about 10–30 seconds. It can take over a minute if the Bluetooth proxy is busy or out of range, or a device isn't responding, because each BLE operation is allowed up to 60 seconds before it's abandoned.
 
-On Home Assistant 2026.12 or newer, the startup details and the integration's health information show how long each integration took to set up. Hanchu ESS BLE will often appear among the slowest for this reason. That's expected and not a fault on its own.
+On Home Assistant 2026.12 or newer, the startup details and the integration's **Health** dialog show how long each integration took to set up. Hanchu ESS BLE will often appear among the slowest for this reason. That's expected and not a fault on its own.
 
 ---
 
@@ -442,7 +442,7 @@ For a comprehensive mapping of all known P/L-codes, see the [protocol mapping re
 
 Please raise bugs and feature requests as [GitHub issues](https://github.com/upton68/hanchu-ess-ble/issues) using the templates. For bugs, attach a **Download diagnostics** export (Settings → Devices & services → Hanchu ESS BLE → ⋮ → Download diagnostics). It shows BLE health and the latest register values, with Bluetooth addresses, logger names and serial numbers removed.
 
-On Home Assistant 2026.12 or newer, please also include what the integration's health information shows: entity availability, recent errors and warnings, and setup time.
+On Home Assistant 2026.12 or newer, please also include what the integration's **Health** dialog shows (Settings → Devices & services → Hanchu ESS BLE → ⋮ on the entry → **Health**): entity availability, recent errors and warnings, and setup time.
 
 To work on the integration, see [CONTRIBUTING.md](CONTRIBUTING.md) for setup, the test suite (no Bluetooth hardware needed), deploy tools, and the extra requirements for changes that write to the inverter or batteries.
 
