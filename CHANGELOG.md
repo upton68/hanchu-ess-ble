@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-05
+
 ### Added
 - **Battery-only systems**: Hanchu batteries with a third-party inverter
   (e.g. LuxPower) can now be added on their own, as in the cloud
@@ -419,7 +421,8 @@ hardware types.
   sensors
 
 
-[Unreleased]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.3...HEAD
+[Unreleased]: https://github.com/upton68/hanchu-ess-ble/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.3...v1.10.0
 [1.9.3]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.0...v1.9.1
