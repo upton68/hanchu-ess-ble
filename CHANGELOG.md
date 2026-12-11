@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Documentation
+- README: note in **Battery Heating** that Hanchu removed the battery
+  preheating switch from their app and web console in December 2026, for
+  reasons not yet known. The setting (L108) still works over Bluetooth;
+  users are advised to leave it at its current value until Hanchu explain.
+
 ## [1.10.0] - 2026-12-05
 
 ### Added
