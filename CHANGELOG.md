@@ -473,7 +473,8 @@ hardware types.
   sensors
 
 
-[Unreleased]: https://github.com/upton68/hanchu-ess-ble/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/upton68/hanchu-ess-ble/compare/v1.11.0...HEAD
+[1.11.0]: https://github.com/upton68/hanchu-ess-ble/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.3...v1.10.0
 [1.9.3]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/upton68/hanchu-ess-ble/compare/v1.9.1...v1.9.2
