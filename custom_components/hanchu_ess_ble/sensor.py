@@ -429,9 +429,11 @@ BATTERY_REGISTER_SENSORS: dict[str, SensorEntityDescription] = {
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
     ),
+    # The MOS (power switch) temperature, matching Hanchu Cloud's figure;
+    # named "PCBA Temperature" before 1.11.0. Same unique_id.
     "B040": _register_description(
         key="B040",
-        name="PCBA Temperature",
+        name="MOS Temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,

@@ -329,7 +329,7 @@ BATTERY_POLL_KEYS: tuple[str, ...] = (
     "B035",  # Battery Pack Voltage
     "B038",  # Environmental Temperature
     "B039",  # Minimum cell temperature (always the lowest of B042)
-    "B040",  # PCBA (MOS) Temperature
+    "B040",  # MOS Temperature (named PCBA Temperature before 1.11.0)
     "B043",  # Battery Current
     "B183",  # Heating Control Switch (1 = on, 0 = off) — heated packs only, read-only
     "B030",  # Lifetime Ah charged
@@ -379,7 +379,7 @@ BATTERY_REGISTER_INFO: dict[str, str] = {
     "B037": "Cell Voltages",
     "B038": "Environmental Temperature",
     "B039": "Minimum Cell Temperature",
-    "B040": "PCBA Temperature",
+    "B040": "MOS Temperature",
     "B041": "Temperature Sensor Count",
     "B042": "Cell Temperatures",
     "B043": "Battery Current",

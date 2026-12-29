@@ -70,6 +70,7 @@ async def test_renamed_entities_keep_their_unique_ids(harness):
     names = {
         ("sensor", "b039", BATTERY): "Minimum Cell Temperature",
         ("sensor", "b148", BATTERY): "BMS Firmware Version",
+        ("sensor", "b040", BATTERY): "MOS Temperature",
         ("sensor", "l023", INVERTER): "Logger Firmware Version",
     }
     for (platform, suffix, address), name in names.items():

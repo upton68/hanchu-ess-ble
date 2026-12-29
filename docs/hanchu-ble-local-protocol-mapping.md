@@ -103,7 +103,7 @@ Unlike P/L-codes, which are read from the inverter's own BLE connection, B-codes
 | B035 | Battery Pack Voltage | | V | |
 | B038 | Environmental Temperature | Ambient temperature at the pack | °C | |
 | B039 | Minimum Cell Temperature | Lowest of the B042 cell temperatures | °C | Always equals min(B042). Exposed as Battery Temperature before 1.11.0 |
-| B040 | PCBA Temperature | Control board (MOS) temperature | °C | Matches the MOS temperature in Hanchu Cloud |
+| B040 | MOS Temperature | Temperature of the MOS power switches | °C | Matches the MOS temperature in Hanchu Cloud. Exposed as PCBA Temperature before 1.11.0 |
 | B043 | Battery Current | Charge/discharge current for that pack | A | Sign convention: negative observed while discharging in testing |
 | B145 | Hardware Version | | | e.g. T37 |
 | B146 | BMS Code | | | e.g. HC05. Not the pack model |

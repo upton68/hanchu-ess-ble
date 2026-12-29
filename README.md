@@ -254,7 +254,7 @@ Each configured battery pack appears as its own device with the following sensor
 | Minimum Cell Voltage, Maximum Cell Voltage | Lowest and highest of the pack's 16 cell voltages (V) |
 | Cell Voltage Spread | Gap between the highest and lowest cell (mV), a measure of cell balance. Lists every cell voltage, and which cells are lowest and highest, as attributes |
 | Environmental Temperature | Ambient temperature at the pack (°C) |
-| PCBA Temperature | Control board (MOS) temperature (°C) |
+| MOS Temperature | Temperature of the pack's MOS power switches (°C), as Hanchu Cloud reports it. Called **PCBA Temperature** before 1.11.0 |
 | Lifetime Charge, Lifetime Discharge | Total charge in and out of the pack over its life (Ah) |
 | Lifetime Energy Discharged | Total energy out of the pack over its life (kWh). Can be used in the Energy dashboard |
 | State of Health, Full Charge Capacity, Cycle Count | Diagnostic. Health as estimated by the BMS (%), capacity at full charge (Ah), and charge cycles. The BMS counts one cycle per 80% of design capacity discharged |

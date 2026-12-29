@@ -33,6 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
   you've renamed them yourself):
   - Battery **Battery Temperature** → **Minimum Cell Temperature**. It has
     always been the lowest of the pack's cell temperature sensors.
+  - Battery **PCBA Temperature** → **MOS Temperature**, the name Hanchu
+    Cloud uses for the same reading.
   - Battery **Firmware Version** → **BMS Firmware Version**, to tell it
     apart from the new Logger Firmware Version.
   - Inverter **DTU Firmware Version** → **Logger Firmware Version**, to
