@@ -253,7 +253,7 @@ async def station(hass, enable_custom_integrations):
             await hass.async_block_till_done()
 
 
-async def test_setup_creates_only_battery_devices_and_sensors(hass, station):
+async def test_setup_creates_only_battery_devices_and_entities(hass, station):
     entry, _ = station
     assert entry.state is ConfigEntryState.LOADED
     assert isinstance(hass.data[DOMAIN][entry.entry_id], HanchuBatteryStation)
@@ -263,7 +263,7 @@ async def test_setup_creates_only_battery_devices_and_sensors(hass, station):
 
     entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     assert entities
-    assert {e.domain for e in entities} == {"sensor"}
+    assert {e.domain for e in entities} == {"sensor", "binary_sensor"}
     assert all(e.unique_id.startswith((BATTERY, BATTERY_2)) for e in entities)
 
     soc = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{BATTERY_2}_b034")

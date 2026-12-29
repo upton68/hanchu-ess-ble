@@ -27,7 +27,7 @@ from .coordinator import (
     HanchuBatteryStation,
     HanchuBleCoordinator,
 )
-from .models import battery_model_from_values, model_from_values
+from .models import battery_device_details, battery_model_from_values, model_from_values
 from .pending_writes import PendingWriteBuffer
 
 _LOGGER = logging.getLogger(__name__)
@@ -63,25 +63,38 @@ def _async_track_battery_models(
     entry: ConfigEntry,
     battery_coordinators: list[HanchuBatteryCoordinator],
 ) -> None:
-    """Keep each battery's device model in step with its cell layout (B147).
+    """Keep each battery's device card in step with what has been read.
 
-    Same reason as the inverter model sync below: device_info is only read
-    when an entity is first added, before B147 may have been read.
+    Covers the model (from the cell layout, B147), the BMS firmware and its
+    build date (B148/B004), the hardware version (B145) and the serial
+    number (B002). Same reason as the inverter model sync below:
+    device_info is only read when an entity is first added, before these
+    may have been read, and the firmware can change later.
     """
 
     def _make_battery_model_sync(battery_coordinator):
         @callback
         def _async_sync_battery_model() -> None:
             values = battery_coordinator.data.values if battery_coordinator.data else None
+            changes: dict[str, str] = dict(battery_device_details(values))
             name = battery_model_from_values(values)
-            if name is None:
+            if name is not None:
+                changes["model"] = name
+            if not changes:
                 return
             device_registry = dr.async_get(hass)
             device = _async_find_entry_device(
                 device_registry, entry.entry_id, battery_coordinator.address
             )
-            if device is not None and device.model != name:
-                device_registry.async_update_device(device.id, model=name)
+            if device is None:
+                return
+            changed = {
+                field: value
+                for field, value in changes.items()
+                if getattr(device, field, None) != value
+            }
+            if changed:
+                device_registry.async_update_device(device.id, **changed)
 
         return _async_sync_battery_model
 

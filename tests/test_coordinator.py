@@ -22,6 +22,8 @@ from homeassistant.util import dt as dt_util
 from custom_components.hanchu_ess_ble.const import (
     BATTERY_POLL_KEYS,
     BATTERY_SCAN_INTERVAL,
+    BATTERY_SLOW_POLL_INTERVAL,
+    BATTERY_SLOW_POLL_KEYS,
     CONF_ADDRESS,
     CONF_BATTERY_ADDRESSES,
     CONF_DEVICE_NAME,
@@ -232,7 +234,7 @@ async def test_advertisement_lost_keeps_values_marks_absent(coordinator, bluetoo
 
 @pytest.fixture
 def battery_reader() -> FakeReader:
-    return FakeReader({key: 1 for key in BATTERY_POLL_KEYS})
+    return FakeReader({key: 1 for key in BATTERY_POLL_KEYS + BATTERY_SLOW_POLL_KEYS})
 
 
 @pytest.fixture
@@ -243,10 +245,33 @@ async def battery(hass, entry, bluetooth_mock, battery_reader):
     await coord.async_shutdown()
 
 
-async def test_battery_polls_all_keys_in_one_request(battery, battery_reader):
+async def test_battery_first_read_includes_slow_keys(battery, battery_reader):
     await battery.async_refresh()
-    assert battery_reader.requests == [list(BATTERY_POLL_KEYS)]
+    assert battery_reader.requests == [list(BATTERY_POLL_KEYS + BATTERY_SLOW_POLL_KEYS)]
     assert battery.data.values["B034"] == 1
+    assert battery.data.values["L023"] == 1
+
+
+async def test_battery_slow_keys_read_hourly(battery, battery_reader):
+    await battery.async_refresh()
+    await battery.async_refresh()
+    # Wind the last slow read back an interval rather than patching the
+    # clock (time.monotonic is shared with the event loop).
+    battery._last_slow_read -= BATTERY_SLOW_POLL_INTERVAL.total_seconds()
+    await battery.async_refresh()
+    fast, slow = list(BATTERY_POLL_KEYS), list(BATTERY_POLL_KEYS + BATTERY_SLOW_POLL_KEYS)
+    assert battery_reader.requests == [slow, fast, slow]
+    # Slow values read on the first cycle carry over the fast-only cycle.
+    assert battery.data.values["B148"] == 1
+
+
+async def test_battery_slow_keys_retried_after_failed_read(battery, battery_reader):
+    battery_reader.fail = True
+    await battery.async_refresh()
+    battery_reader.fail = False
+    await battery.async_refresh()
+    slow = list(BATTERY_POLL_KEYS + BATTERY_SLOW_POLL_KEYS)
+    assert battery_reader.requests[-1] == slow
 
 
 async def test_battery_uses_explicit_timer_not_base_scheduler(battery):

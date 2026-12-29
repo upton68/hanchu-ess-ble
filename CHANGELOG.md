@@ -6,6 +6,52 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-29
+
+> Restart Home Assistant after updating: this release adds a new
+> platform (binary sensors), which a reload doesn't pick up.
+
+### Added
+- **More battery pack sensors** (issue #38), from registers identified and
+  cross-checked on real packs:
+  - Cell voltages: **Min Cell Voltage**, **Max Cell Voltage** and **Cell
+    Voltage Difference** (mV), with every cell's voltage and the lowest and
+    highest cells as attributes of the difference sensor.
+  - Cell temperatures: **Max Cell Temperature** and **Cell Temperature
+    Difference**, with every reading as an attribute.
+  - **Remaining Capacity** (Ah), **Lifetime Charge** and **Lifetime
+    Discharge** (Ah), and **Lifetime Energy Discharged** (kWh, usable in
+    the Energy dashboard).
+  - Diagnostic: **Battery SOH**, **Full Charge Capacity**, **Cycle
+    Count**, **Design Capacity**, **Cell Count**, **Temperature Sensor
+    Count**, **Logger Firmware Version** (the pack's own logger, separate
+    from the BMS), **Logger Uptime** and **Unknown B111** (both disabled by
+    default).
+  - Diagnostic binary sensors **Charge FET (probable)** and **Discharge FET
+    (probable)**. Their meaning isn't confirmed yet.
+- The battery's device card now shows its BMS firmware with build date
+  (e.g. `2.0.6 (250527)`), hardware version and serial number, and follows
+  firmware changes.
+
+### Changed
+- Renamed, display name only (entity IDs and history are unchanged unless
+  you've renamed them yourself):
+  - Battery **Battery Temperature** → **Min Cell Temperature**. It has
+    always been the lowest of the pack's cell temperature sensors.
+  - Battery **PCBA Temperature** → **MOS Temperature**, the name Hanchu
+    Cloud uses for the same reading.
+  - Battery **Firmware Version** → **BMS Firmware Version**, to tell it
+    apart from the new Logger Firmware Version.
+  - Inverter **DTU Firmware Version** → **Logger Firmware Version**, to
+    match the batteries.
+- Battery sensor names follow the [hanchu-ess-ha](https://github.com/upton68/hanchu-ess-ha)
+  cloud integration where both have the same reading.
+- Battery polling is now split in two: live values, cell readings and
+  lifetime counters every poll as before, and fixed details plus the
+  logger's firmware and uptime on the first poll and then hourly. A
+  battery read now takes a few more seconds (three request batches instead
+  of one).
+
 ### Documentation
 - README: note in **Battery Heating** that Hanchu removed the battery
   preheating switch from their app and web console in December 2026, for

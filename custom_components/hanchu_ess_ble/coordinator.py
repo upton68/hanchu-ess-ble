@@ -21,6 +21,8 @@ from .ble_client import HanchuBleClient, HanchuBleSnapshot, snapshot_from_servic
 from .models import MODEL_KEY, MODEL_READ_ATTEMPTS, MODEL_READ_TIMEOUT_SECONDS
 from .const import (
     BATTERY_POLL_KEYS,
+    BATTERY_SLOW_POLL_INTERVAL,
+    BATTERY_SLOW_POLL_KEYS,
     BATTERY_SCAN_INTERVAL,
     CONF_ADDRESS,
     CONF_BATTERY_ADDRESSES,
@@ -387,10 +389,10 @@ class HanchuBatteryCoordinator(DataUpdateCoordinator[HanchuCoordinatorData]):
     last_updated, diagnostic fields) is identical to the inverter's — no
     need for a separate dataclass. Polls on a much slower interval than the
     inverter (BATTERY_SCAN_INTERVAL, default 300s) since battery SOC/voltage/
-    temperature change slowly, and reads all BATTERY_POLL_KEYS in a single
-    connection each cycle rather than tiering fast/slow like the inverter —
-    ten keys in one request has already been verified working against real
-    hardware.
+    temperature change slowly. Each cycle reads BATTERY_POLL_KEYS over one
+    connection; BATTERY_SLOW_POLL_KEYS (static details and the battery
+    logger's firmware and uptime) are added to the first cycle and then to
+    one cycle every BATTERY_SLOW_POLL_INTERVAL.
 
     IMPORTANT: this coordinator drives its own periodic refresh explicitly
     via async_track_time_interval, rather than relying on
@@ -435,6 +437,9 @@ class HanchuBatteryCoordinator(DataUpdateCoordinator[HanchuCoordinatorData]):
         self._unsubscribe_unavailable: CALLBACK_TYPE | None = None
         self._unsubscribe_periodic_refresh: CALLBACK_TYPE | None = None
         self._consecutive_failures: int = 0
+        # Monotonic time of the last successful read that included the slow
+        # keys; None means they haven't been read yet.
+        self._last_slow_read: float | None = None
 
         super().__init__(
             hass,
@@ -520,8 +525,10 @@ class HanchuBatteryCoordinator(DataUpdateCoordinator[HanchuCoordinatorData]):
 
         snapshot = snapshot_from_service_info(service_info)
         cycle_start = time.monotonic()
+        read_slow = self._slow_keys_due(cycle_start)
+        keys = BATTERY_POLL_KEYS + (BATTERY_SLOW_POLL_KEYS if read_slow else ())
         try:
-            reply = await self.client.async_read_values(BATTERY_POLL_KEYS, encrypted=True)
+            reply = await self.client.async_read_values(keys, encrypted=True)
         except Exception as err:
             self._consecutive_failures += 1
             cycle_duration = round(time.monotonic() - cycle_start, 2)
@@ -553,6 +560,8 @@ class HanchuBatteryCoordinator(DataUpdateCoordinator[HanchuCoordinatorData]):
 
         cycle_duration = round(time.monotonic() - cycle_start, 2)
         self._consecutive_failures = 0
+        if read_slow:
+            self._last_slow_read = cycle_start
 
         _LOGGER.debug(
             "Hanchu battery refresh succeeded for address=%s duration=%.2fs values=%s",
@@ -568,6 +577,12 @@ class HanchuBatteryCoordinator(DataUpdateCoordinator[HanchuCoordinatorData]):
             consecutive_failures=0,
             last_cycle_duration=cycle_duration,
         )
+
+    def _slow_keys_due(self, now: float) -> bool:
+        """True when this cycle should also read BATTERY_SLOW_POLL_KEYS."""
+        if self._last_slow_read is None:
+            return True
+        return now - self._last_slow_read >= BATTERY_SLOW_POLL_INTERVAL.total_seconds()
 
     @callback
     def _async_handle_bluetooth_event(

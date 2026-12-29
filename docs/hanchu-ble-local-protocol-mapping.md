@@ -84,7 +84,7 @@ These were discovered during live testing and are critical for correct operation
 | P142 | Battery Pack Count | | | |
 | **P237** | **AC Coupled PV Power** | **Live AC-coupled solar power** | **W** | **Sign convention varies between hardware/firmware versions — some return positive when generating, others negative. The integration uses `abs()` in the Load Power calculation to handle both conventions correctly.** |
 | **P644** | **Grid Power** | **Live grid import/export** | **W** | **Confirmed live. Positive = importing, negative = exporting** |
-| L023 | DTU Firmware Version | | | e.g. 1.9.0 |
+| L023 | Logger Firmware Version | Firmware of the inverter's logger (DTU) | | e.g. 1.9.0. Named DTU Firmware Version before 1.11.0. Battery loggers report their own L023 (e.g. 2.4.2, 2.5.1) |
 | L034 | Meter Type / CT Meter Version | 0 = no meter, 3 = specific supported meter | | |
 | L020 | Timezone | IANA timezone code reported by the DTU | | Confirmed readable — e.g. "Europe/London". Earlier notes assumed write-only; live testing (v1.0.10) confirmed it also returns correctly on read |
 | L094 | RTC Unix Epoch Timestamp | Current Unix epoch time as reported by the DTU's onboard RTC | s (epoch) | Confirmed matches real-world time within normal poll-cycle drift. Exposed as `SensorDeviceClass.TIMESTAMP` via `datetime.fromtimestamp(value, tz=timezone.utc)` — raw integer alone displays as a meaningless incrementing number if not converted. Writable (tested by 1ulk via a web controller, #24); experimental Sync Clock writes it only when more than 60 s out. Forced write via Sync Clock confirmed on maintainer's hardware 25 Oct 2026 (GMT): acknowledged, read back within 1 s, slot schedules unaffected |
@@ -102,14 +102,35 @@ Unlike P/L-codes, which are read from the inverter's own BLE connection, B-codes
 | B034 | Battery SoC | State of charge, direct from the pack's own BMS | % | Matches the official app's per-pack SoC reading directly — no scale factor needed, unlike the inverter's P071 |
 | B035 | Battery Pack Voltage | | V | |
 | B038 | Environmental Temperature | Ambient temperature at the pack | °C | |
-| B039 | Battery Temperature | Cell temperature | °C | |
-| B040 | PCBA Temperature | Control board temperature | °C | |
+| B039 | Min Cell Temperature | Lowest of the B042 cell temperatures | °C | Always equals min(B042). Exposed as Battery Temperature before 1.11.0 |
+| B040 | MOS Temperature | Temperature of the MOS power switches | °C | Matches the MOS temperature in Hanchu Cloud. Exposed as PCBA Temperature before 1.11.0 |
 | B043 | Battery Current | Charge/discharge current for that pack | A | Sign convention: negative observed while discharging in testing |
-| B145 | Hardware Version | | | |
-| B146 | Battery Model | | | |
-| B148 | Firmware Version | | | |
+| B145 | Hardware Version | | | e.g. T37 |
+| B146 | BMS Code | | | e.g. HC05. Not the pack model |
+| B147 | Cell Configuration | | | e.g. 16S184AH; identifies the pack model |
+| B148 | BMS Firmware Version | | | e.g. 2.0.6. Exposed as Firmware Version before 1.11.0 |
+| B004 | BMS Firmware Build Date | | YYMMDD | e.g. 250527. Matches the BMS firmware on every pack seen (2.0.6 = 250527, 1.0.1 = 230906), including packs a year apart, so a build date rather than a manufacture date. Shown on the device card |
+| B005 | Brand | | | HanchuEss. Not exposed |
+| B029 | Design Capacity | | Ah | 184.00 on Home-ESS-LV-9.4K |
+| B030 | Lifetime Charge | | Ah | |
+| B031 | Lifetime Discharge | | Ah | B031 / B048 = 0.8 × B029 on every pack tested |
+| B033 | Lifetime Energy Discharged | | kWh | B033 / B031 ≈ 51.98 V, a realistic average discharge voltage |
+| B036 | Cell Count | | | 16 |
+| B037 | Cell Voltages | One per cell | V | List of strings; sum matches B035 |
+| B041 | Temperature Sensor Count | | | 4 |
+| B042 | Cell Temperatures | One per sensor | °C | List of strings |
+| B045 | Battery SOH | Estimated by the BMS | % | B046 still equals B029 at 98% |
+| B046 | Full Charge Capacity | | Ah | |
+| B047 | Remaining Capacity | | Ah | |
+| B048 | Cycle Count | One cycle per 80% of B029 discharged | | |
+| B107 | Charge FET (probable) | | 1/0 | Unconfirmed; matches Hanchu Cloud stateFetCharging |
+| B108 | Discharge FET (probable) | | 1/0 | Unconfirmed; matches Hanchu Cloud stateFetDischarging |
+| B111 | Unknown | | | Reads 2 on every pack seen, including a three-pack system, so not the pack count |
+| B183 | Heating Control Switch | | 1/0 | Read-only in practice (writes are acknowledged but not applied) |
 
-Also documented in the registry but not currently exposed as entities: B005 (Battery Brand), B153 (485A Protocol), B157 (CAN2 Protocol) — recorded for future reference, not yet confirmed against live hardware.
+Battery loggers also answer their own L-registers: L020 (time zone), L023 (logger firmware version), L024 (logger uptime, s) and L025 (brand). L501 (free memory) isn't available on them. Register map and evidence: [issue #38](https://github.com/upton68/hanchu-ess-ble/issues/38).
+
+Also documented in the registry but not currently exposed as entities: B153 (485A Protocol), B157 (CAN2 Protocol) — recorded for future reference, not yet confirmed against live hardware.
 
 ---
 
