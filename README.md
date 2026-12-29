@@ -268,6 +268,19 @@ Each configured battery pack appears as its own device with the following sensor
 | Battery Model | Diagnostic. The pack model, worked out from its cell configuration, e.g. Home-ESS-LV-9.4K. Also shown on the battery's device card |
 | Cell Configuration | Diagnostic. Cells in series and capacity as reported by the pack (B147), e.g. `16S184AH` |
 
+**Individual cell readings** aren't separate entities (that would be 16 voltages and 4 temperatures per pack). They're attributes of the two difference sensors instead. To see them, open the sensor and expand **Attributes**:
+
+| Sensor | Attributes |
+|---|---|
+| Cell Voltage Difference | `cell_voltages` (one per cell, V), `lowest_cell`, `highest_cell` |
+| Cell Temperature Difference | `cell_temperatures` (one per sensor, °C), `lowest_cell`, `highest_cell` |
+
+Cells are numbered from 1, so `lowest_cell: 16` means the last cell. To use one reading in a template or card, take it from the list, counting from 0. For example, cell 4 on pack F726:
+
+```jinja
+{{ state_attr('sensor.hanchu_battery_f726_cell_voltage_difference', 'cell_voltages')[3] }}
+```
+
 Live values, cell readings and lifetime counters are read every poll. The fixed details and the logger's firmware and uptime are read on the first poll and then once an hour.
 
 Renamed sensors keep their entity IDs and history, so automations and dashboards using them keep working. Only the displayed name changes (unless you've renamed them yourself).
