@@ -59,12 +59,36 @@ INVERTER_REGISTERS: dict[str, Any] = {
     **{f"L{n:03d}": 0 for n in range(5, 17)},  # charge/discharge slots
 }
 
+# Formats as a real Home-ESS-LV-9.4K pack returns them (BMS 2.0.6,
+# logger 2.4.2): numbers come back as ints, floats or numeric strings, and
+# B037 / B042 as lists of strings.
 BATTERY_REGISTERS: dict[str, Any] = {
     "B002": "BATTERY-SERIAL",
+    "B004": "250527",
+    "B029": "184.00",
+    "B030": 88348,
+    "B031": 87885,
+    "B033": "4569.3",
     "B034": "64.0",
     "B035": "53.0",
+    "B036": 16,
+    "B037": ["3.332"] * 12 + ["3.331", "3.341", "3.332", "3.328"],
+    "B039": "14.3",
+    "B041": 4,
+    "B042": ["14.3", "14.8", "14.3", "14.5"],
+    "B045": 98,
+    "B046": "184.00",
+    "B047": "157.12",
+    "B048": 596,
+    "B107": 1,
+    "B108": 0,
+    "B111": 2,
+    "B145": "T37       ",
     "B147": "16S184AH  ",
+    "B148": "2.0.6",
     "B183": 1,
+    "L023": "2.4.2",
+    "L024": 595290,
 }
 
 

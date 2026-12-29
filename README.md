@@ -247,14 +247,30 @@ Each configured battery pack appears as its own device with the following sensor
 |---|---|
 | Battery SoC | State of charge, as reported directly by that pack (%) |
 | Pack Voltage | Total voltage of that pack (V) |
-| Battery Temperature | Cell temperature (°C) |
-| Environmental Temperature | Ambient temperature at the pack (°C) |
-| PCBA Temperature | Control board temperature (°C) |
 | Battery Current | Charge/discharge current for that pack (A) |
-| Serial Number, Hardware Version, Firmware Version | Diagnostic identification fields |
+| Remaining Capacity | Charge left in the pack (Ah) |
+| Minimum Cell Temperature | The lowest of the pack's cell temperature sensors (°C). Called **Battery Temperature** before 1.11.0 |
+| Maximum Cell Temperature, Cell Temperature Spread | Highest cell temperature, and the gap between highest and lowest (°C). The spread sensor lists every reading as an attribute |
+| Minimum Cell Voltage, Maximum Cell Voltage | Lowest and highest of the pack's 16 cell voltages (V) |
+| Cell Voltage Spread | Gap between the highest and lowest cell (mV), a measure of cell balance. Lists every cell voltage, and which cells are lowest and highest, as attributes |
+| Environmental Temperature | Ambient temperature at the pack (°C) |
+| PCBA Temperature | Control board (MOS) temperature (°C) |
+| Lifetime Charge, Lifetime Discharge | Total charge in and out of the pack over its life (Ah) |
+| Lifetime Energy Discharged | Total energy out of the pack over its life (kWh). Can be used in the Energy dashboard |
+| State of Health, Full Charge Capacity, Cycle Count | Diagnostic. Health as estimated by the BMS (%), capacity at full charge (Ah), and charge cycles. The BMS counts one cycle per 80% of design capacity discharged |
+| Design Capacity, Cell Count, Temperature Sensor Count | Diagnostic. Fixed details of the pack |
+| Charge FET (probable), Discharge FET (probable) | Diagnostic binary sensors. Probably whether the BMS is allowing charge and discharge; on in normal use. Their meaning hasn't been confirmed yet, hence "(probable)" |
+| Serial Number, Hardware Version, BMS Firmware Version | Diagnostic identification fields. **BMS Firmware Version** was called **Firmware Version** before 1.11.0. Also shown on the battery's device card, with the firmware's build date |
+| Logger Firmware Version | Diagnostic. Firmware of the pack's own Bluetooth/WiFi logger, separate from the BMS firmware |
+| Logger Uptime | Diagnostic, disabled by default. Seconds since the pack's logger last restarted |
 | BMS Code | Diagnostic, disabled by default. Code reported by the pack (B146), e.g. `HC05`. Its meaning isn't known yet, and it isn't the pack model |
+| Unknown B111 | Diagnostic, disabled by default. A register whose meaning isn't known yet (reads 2 on every pack seen) |
 | Battery Model | Diagnostic. The pack model, worked out from its cell configuration, e.g. Home-ESS-LV-9.4K. Also shown on the battery's device card |
 | Cell Configuration | Diagnostic. Cells in series and capacity as reported by the pack (B147), e.g. `16S184AH` |
+
+Live values, cell readings and lifetime counters are read every poll. The fixed details and the logger's firmware and uptime are read on the first poll and then once an hour.
+
+Renamed sensors keep their entity IDs and history, so automations and dashboards using them keep working. Only the displayed name changes (unless you've renamed them yourself).
 
 **Battery Model** is worked out from the Cell Configuration. So far only `16S184AH` (Home-ESS-LV-9.4K) has been confirmed. Any other layout shows as `Unknown (<layout>)`; please open an issue with that value and your pack's model so it can be added. Over Bluetooth there's no way to tell a heated pack from an unheated one (both report the same values, and the Heating Control register reads 1 on both), so the model never shows a heated suffix. The [hanchu-ess-ha](https://github.com/upton68/hanchu-ess-ha) cloud integration can tell them apart.
 

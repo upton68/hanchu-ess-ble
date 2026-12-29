@@ -6,7 +6,7 @@ from homeassistant.helpers.device_registry import CONNECTION_BLUETOOTH, DeviceIn
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN, MANUFACTURER
-from .models import battery_device_model, inverter_device_model
+from .models import battery_device_details, battery_device_model, inverter_device_model
 from .coordinator import HanchuBleCoordinator, HanchuBatteryCoordinator
 
 class HanchuBatteryCoordinatorEntity(CoordinatorEntity[HanchuBatteryCoordinator]):
@@ -32,6 +32,7 @@ class HanchuBatteryCoordinatorEntity(CoordinatorEntity[HanchuBatteryCoordinator]
             manufacturer=MANUFACTURER,
             model=battery_device_model(self.coordinator),
             name=self.coordinator.data.configured_name,
+            **battery_device_details(self.coordinator.data.values),
         )
 
     @property

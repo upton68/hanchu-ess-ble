@@ -153,3 +153,34 @@ def battery_device_model(coordinator: Any) -> str:
 
     data = getattr(coordinator, "data", None)
     return battery_model_from_values(getattr(data, "values", None)) or MODEL_BATTERY
+
+
+def _clean(raw: Any) -> str | None:
+    """A register's text with padding removed, or None if blank."""
+    if raw is None:
+        return None
+    text = str(raw).strip()
+    return text or None
+
+
+def battery_device_details(values: dict | None) -> dict[str, str]:
+    """Device-card details for a battery pack, from what has been read.
+
+    sw_version is the BMS firmware (B148) with its build date (B004, YYMMDD)
+    alongside, e.g. "2.0.6 (250527)"; hw_version is B145; serial_number is
+    B002. Keys that haven't been read are left out, so the registry keeps
+    whatever it already has for them.
+    """
+    values = values or {}
+    details: dict[str, str] = {}
+    firmware = _clean(values.get("B148"))
+    build = _clean(values.get("B004"))
+    if firmware:
+        details["sw_version"] = f"{firmware} ({build})" if build else firmware
+    hardware = _clean(values.get("B145"))
+    if hardware:
+        details["hw_version"] = hardware
+    serial = _clean(values.get("B002"))
+    if serial:
+        details["serial_number"] = serial
+    return details

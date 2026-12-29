@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, timezone
 
 from homeassistant.components.sensor import (
@@ -21,6 +22,7 @@ from homeassistant.const import (
     UnitOfFrequency,
     UnitOfPower,
     UnitOfTemperature,
+    UnitOfTime,
 )
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
@@ -31,7 +33,7 @@ from .models import (
     battery_model_from_values,
     model_from_values,
 )
-from .const import BATTERY_POLL_KEYS, FAST_POLL_KEYS, SLOW_POLL_KEYS, DOMAIN
+from .const import FAST_POLL_KEYS, SLOW_POLL_KEYS, DOMAIN
 from .coordinator import (
     HanchuBatteryCoordinator,
     HanchuBatteryStation,
@@ -40,6 +42,7 @@ from .coordinator import (
 from .entity import HanchuBatteryCoordinatorEntity, HanchuCoordinatorEntity
 
 UNIT_VAR = "var"
+UNIT_AMP_HOURS = "Ah"
 
 REGISTER_SCALE_FACTORS: dict[str, float] = {
     "P071": 100.0,
@@ -371,7 +374,7 @@ REGISTER_SENSORS: dict[str, SensorEntityDescription] = {
     ),
     "L023": _register_description(
         key="L023",
-        name="DTU Firmware Version",
+        name="Logger Firmware Version",
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     "L096": _register_description(
@@ -416,9 +419,11 @@ BATTERY_REGISTER_SENSORS: dict[str, SensorEntityDescription] = {
         state_class=SensorStateClass.MEASUREMENT,
         suggested_display_precision=1,
     ),
+    # Named "Battery Temperature" before 1.11.0; it's the lowest of the
+    # B042 cell temperatures. Same unique_id, so history carries over.
     "B039": _register_description(
         key="B039",
-        name="Battery Temperature",
+        name="Minimum Cell Temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
@@ -462,15 +467,118 @@ BATTERY_REGISTER_SENSORS: dict[str, SensorEntityDescription] = {
         entity_category=EntityCategory.DIAGNOSTIC,
         enabled_default=False,
     ),
+    # The BMS firmware; named "Firmware Version" before 1.11.0. The battery
+    # logger runs separate firmware, shown as Logger Firmware Version (L023).
     "B148": _register_description(
         key="B148",
-        name="Firmware Version",
+        name="BMS Firmware Version",
         entity_category=EntityCategory.DIAGNOSTIC,
     ),
     "B147": _register_description(
         key="B147",
         name="Cell Configuration",
         entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    # Lifetime counters. The BMS counts one cycle (B048) per 80% of design
+    # capacity discharged: B031 / B048 = 0.8 x B029 on every pack tested.
+    "B030": _register_description(
+        key="B030",
+        name="Lifetime Charge",
+        icon="mdi:battery-arrow-up",
+        native_unit_of_measurement=UNIT_AMP_HOURS,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    "B031": _register_description(
+        key="B031",
+        name="Lifetime Discharge",
+        icon="mdi:battery-arrow-down",
+        native_unit_of_measurement=UNIT_AMP_HOURS,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+    ),
+    "B033": _register_description(
+        key="B033",
+        name="Lifetime Energy Discharged",
+        device_class=SensorDeviceClass.ENERGY,
+        native_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        suggested_display_precision=1,
+    ),
+    "B045": _register_description(
+        key="B045",
+        name="State of Health",
+        icon="mdi:battery-heart-variant",
+        native_unit_of_measurement=PERCENTAGE,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    "B046": _register_description(
+        key="B046",
+        name="Full Charge Capacity",
+        icon="mdi:battery",
+        native_unit_of_measurement=UNIT_AMP_HOURS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        suggested_display_precision=1,
+    ),
+    "B047": _register_description(
+        key="B047",
+        name="Remaining Capacity",
+        icon="mdi:battery-50",
+        native_unit_of_measurement=UNIT_AMP_HOURS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+    ),
+    "B048": _register_description(
+        key="B048",
+        name="Cycle Count",
+        icon="mdi:battery-sync",
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    "B029": _register_description(
+        key="B029",
+        name="Design Capacity",
+        icon="mdi:battery",
+        native_unit_of_measurement=UNIT_AMP_HOURS,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        suggested_display_precision=0,
+    ),
+    "B036": _register_description(
+        key="B036",
+        name="Cell Count",
+        icon="mdi:numeric",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    "B041": _register_description(
+        key="B041",
+        name="Temperature Sensor Count",
+        icon="mdi:numeric",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    # Meaning unknown (reads 2 on every pack seen, including a three-pack
+    # system), so off by default until it's identified. See issue #38.
+    "B111": _register_description(
+        key="B111",
+        name="Unknown B111",
+        icon="mdi:help-circle-outline",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        enabled_default=False,
+    ),
+    # The battery's own logger (the Bluetooth/WiFi module the integration
+    # talks to) runs separate firmware from the BMS (B148).
+    "L023": _register_description(
+        key="L023",
+        name="Logger Firmware Version",
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    "L024": _register_description(
+        key="L024",
+        name="Logger Uptime",
+        device_class=SensorDeviceClass.DURATION,
+        native_unit_of_measurement=UnitOfTime.SECONDS,
+        state_class=SensorStateClass.MEASUREMENT,
+        entity_category=EntityCategory.DIAGNOSTIC,
+        enabled_default=False,
     ),
 }
 
@@ -538,12 +646,12 @@ def _battery_entities(
     entities: list[SensorEntity] = []
     for battery_coordinator in battery_coordinators:
         entities.extend(
-            HanchuBatteryRegisterSensor(
-                battery_coordinator,
-                register_key,
-                BATTERY_REGISTER_SENSORS[register_key],
-            )
-            for register_key in BATTERY_POLL_KEYS
+            HanchuBatteryRegisterSensor(battery_coordinator, register_key, description)
+            for register_key, description in BATTERY_REGISTER_SENSORS.items()
+        )
+        entities.extend(
+            HanchuBatteryCellSensor(battery_coordinator, description)
+            for description in BATTERY_CELL_SENSORS
         )
         entities.extend(
             HanchuBatteryDiagnosticSensor(battery_coordinator, description)
@@ -869,3 +977,141 @@ class HanchuBatteryModelSensor(HanchuBatteryCoordinatorEntity, SensorEntity):
             return model
         layout = battery_layout(values)
         return f"Unknown ({layout})" if layout else None
+
+
+# ---------------------------------------------------------------------------
+# Per-cell battery sensors, derived from the B037 / B042 lists
+# ---------------------------------------------------------------------------
+
+
+def _cell_values(raw) -> list[float] | None:
+    """Parse a per-cell register (a list of numeric strings) into floats.
+
+    Returns None if the register hasn't been read or isn't a usable list,
+    so a bad reply leaves the sensors unknown rather than raising.
+    """
+    if not isinstance(raw, (list, tuple)) or not raw:
+        return None
+    try:
+        return [float(value) for value in raw]
+    except (TypeError, ValueError):
+        return None
+
+
+@dataclass(frozen=True, kw_only=True)
+class HanchuCellSensorDescription(SensorEntityDescription):
+    """A statistic over one battery's per-cell list register."""
+
+    register: str
+    statistic: str  # "min", "max" or "spread"
+    scale: float = 1.0
+    # Spread sensors carry the full list, and which cells are lowest and
+    # highest, as attributes; the list is too long for 16 separate entities.
+    list_attribute: str | None = None
+
+
+BATTERY_CELL_SENSORS: tuple[HanchuCellSensorDescription, ...] = (
+    HanchuCellSensorDescription(
+        key="cell_voltage_min",
+        name="Minimum Cell Voltage",
+        register="B037",
+        statistic="min",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=3,
+    ),
+    HanchuCellSensorDescription(
+        key="cell_voltage_max",
+        name="Maximum Cell Voltage",
+        register="B037",
+        statistic="max",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.VOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=3,
+    ),
+    HanchuCellSensorDescription(
+        key="cell_voltage_spread",
+        name="Cell Voltage Spread",
+        register="B037",
+        statistic="spread",
+        scale=1000.0,  # V -> mV, the usual unit for cell imbalance
+        icon="mdi:scale-unbalanced",
+        device_class=SensorDeviceClass.VOLTAGE,
+        native_unit_of_measurement=UnitOfElectricPotential.MILLIVOLT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        list_attribute="cell_voltages",
+    ),
+    # The minimum cell temperature is B039 itself (Minimum Cell Temperature).
+    HanchuCellSensorDescription(
+        key="cell_temperature_max",
+        name="Maximum Cell Temperature",
+        register="B042",
+        statistic="max",
+        device_class=SensorDeviceClass.TEMPERATURE,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+    ),
+    HanchuCellSensorDescription(
+        key="cell_temperature_spread",
+        name="Cell Temperature Spread",
+        register="B042",
+        statistic="spread",
+        icon="mdi:thermometer-lines",
+        device_class=SensorDeviceClass.TEMPERATURE_DELTA,
+        native_unit_of_measurement=UnitOfTemperature.CELSIUS,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=1,
+        list_attribute="cell_temperatures",
+    ),
+)
+
+
+class HanchuBatteryCellSensor(HanchuBatteryCoordinatorEntity, SensorEntity):
+    """Minimum, maximum or spread of a battery's per-cell readings."""
+
+    entity_description: HanchuCellSensorDescription
+
+    def __init__(
+        self,
+        coordinator: HanchuBatteryCoordinator,
+        description: HanchuCellSensorDescription,
+    ) -> None:
+        super().__init__(coordinator)
+        self.entity_description = description
+        self._attr_unique_id = f"{coordinator.address}_{description.key}"
+
+    def _cells(self) -> list[float] | None:
+        values = self.coordinator.data.values if self.coordinator.data else None
+        return _cell_values((values or {}).get(self.entity_description.register))
+
+    @property
+    def native_value(self) -> float | None:
+        cells = self._cells()
+        if cells is None:
+            return None
+        statistic = self.entity_description.statistic
+        if statistic == "min":
+            value = min(cells)
+        elif statistic == "max":
+            value = max(cells)
+        else:
+            value = max(cells) - min(cells)
+        # Round away float noise (3.332 - 3.331 = 0.00099999...).
+        return round(value * self.entity_description.scale, 4)
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        attribute = self.entity_description.list_attribute
+        cells = self._cells()
+        if attribute is None or cells is None:
+            return None
+        return {
+            attribute: cells,
+            # 1-based, matching how cells are numbered on the pack.
+            "lowest_cell": cells.index(min(cells)) + 1,
+            "highest_cell": cells.index(max(cells)) + 1,
+        }

@@ -15,6 +15,7 @@ DEFAULT_SCAN_INTERVAL_SECONDS = 30
 MAX_CONSECUTIVE_FAILURES = 3
 
 PLATFORMS: list[Platform] = [
+    Platform.BINARY_SENSOR,
     Platform.BUTTON,
     Platform.SENSOR,
     Platform.SELECT,
@@ -166,7 +167,7 @@ SLOW_POLL_KEYS: tuple[str, ...] = (
     "P006",  # Main Firmware Version
     "P007",  # Safety Firmware Version
     "P139",  # ARM Firmware Version
-    "L023",  # DTU Firmware Version
+    "L023",  # Logger Firmware Version
     # Hardware/configuration — set at install time, rarely changes
     "P005",  # Inverter Power Limit
     "P088",  # Battery Capacity (Ah)
@@ -269,7 +270,7 @@ REGISTER_INFO: dict[str, str] = {
     "L017": "Charge Power Limit",
     "L018": "Discharge Power Limit",
     "L020": "Timezone",
-    "L023": "DTU Firmware Version",
+    "L023": "Logger Firmware Version",
     "L034": "Meter Type",
     "L074": "Max SOC Limit (Grid Charge)",
     "L108": "Intelligent Battery Preheating",
@@ -312,52 +313,88 @@ DEFAULT_BATTERY_ONLY_SCAN_INTERVAL_SECONDS = 60
 MIN_BATTERY_ONLY_SCAN_INTERVAL_SECONDS = 60
 MAX_BATTERY_ONLY_SCAN_INTERVAL_SECONDS = 3600
 
-# No inverter, so no controls: just the battery sensors.
-BATTERY_ONLY_PLATFORMS: list[Platform] = [Platform.SENSOR]
+# No inverter, so no controls: just the battery sensors and binary sensors.
+BATTERY_ONLY_PLATFORMS: list[Platform] = [Platform.SENSOR, Platform.BINARY_SENSOR]
 
 MODEL_BATTERY = "ESS Battery (BLE)"
 
-# All battery values are cheap enough (12 keys, single connection, verified
-# against real hardware) to read in one request every cycle — no fast/slow
-# tiering needed like the inverter. Static fields (serial/HW/model/firmware)
-# are still only meaningfully read once at startup by the coordinator, since
-# they never change, but there's no harm re-requesting them each slow cycle
-# given the low request count.
+# Battery registers are read in two tiers over the same connection (the
+# client splits a request into batches of 12 keys).
+#
+# BATTERY_POLL_KEYS: read every cycle (300s alongside an inverter, 60s+ in
+# battery-only mode): live values, lifetime counters, per-cell lists and
+# status flags. Register map and evidence: issue #38.
 BATTERY_POLL_KEYS: tuple[str, ...] = (
-    "B002",  # Battery Serial Number
     "B034",  # BMS State of Charge
     "B035",  # Battery Pack Voltage
     "B038",  # Environmental Temperature
-    "B039",  # Battery Temperature
-    "B040",  # PCBA Temperature
+    "B039",  # Minimum cell temperature (always the lowest of B042)
+    "B040",  # PCBA (MOS) Temperature
     "B043",  # Battery Current
-    "B145",  # Hardware Version
-    "B146",  # BMS Code, e.g. "HC05" (meaning unknown; not the pack model)
-    "B148",  # Firmware Version
     "B183",  # Heating Control Switch (1 = on, 0 = off) — heated packs only, read-only
-    "B147",  # Cell configuration, e.g. "16S184AH" — identifies the pack model
+    "B030",  # Lifetime Ah charged
+    "B031",  # Lifetime Ah discharged
+    "B033",  # Lifetime energy discharged (kWh)
+    "B037",  # Cell voltages (list of strings, one per cell)
+    "B042",  # Cell temperatures (list of strings, one per sensor)
+    "B045",  # State of health (%)
+    "B046",  # Full-charge capacity (Ah)
+    "B047",  # Remaining capacity (Ah)
+    "B048",  # Cycle count
+    "B107",  # Probably charge FET state (1 = on) — unconfirmed
+    "B108",  # Probably discharge FET state (1 = on) — unconfirmed
+    "B111",  # Unknown (reads 2; not the pack count)
 )
 
-# Fields that only need to be read once at setup and then cached, rather than
-# re-requested every cycle — they're static per battery.
-BATTERY_STATIC_KEYS: tuple[str, ...] = (
-    "B002",
-    "B145",
-    "B146",
-    "B148",
+# BATTERY_SLOW_POLL_KEYS: static or slow-changing values, read on the first
+# cycle and then once every BATTERY_SLOW_POLL_INTERVAL. Includes the battery
+# logger's own L-registers: its firmware (L023) only changes when Hanchu push
+# an update, and its uptime (L024) shows logger restarts.
+BATTERY_SLOW_POLL_KEYS: tuple[str, ...] = (
+    "B002",  # Battery Serial Number
+    "B004",  # BMS firmware build date (YYMMDD)
+    "B029",  # Design capacity (Ah)
+    "B036",  # Cell count
+    "B041",  # Temperature sensor count
+    "B145",  # Hardware Version
+    "B146",  # BMS Code, e.g. "HC05" (meaning unknown; not the pack model)
+    "B147",  # Cell configuration, e.g. "16S184AH" — identifies the pack model
+    "B148",  # BMS Firmware Version
+    "L023",  # Battery logger firmware version
+    "L024",  # Battery logger uptime (s)
 )
+
+BATTERY_SLOW_POLL_INTERVAL = timedelta(hours=1)
 
 BATTERY_REGISTER_INFO: dict[str, str] = {
     "B002": "Battery Serial Number",
+    "B004": "BMS Firmware Build Date",
+    "B029": "Design Capacity",
+    "B030": "Lifetime Charge",
+    "B031": "Lifetime Discharge",
+    "B033": "Lifetime Energy Discharged",
     "B034": "Battery SoC",
     "B035": "Battery Pack Voltage",
+    "B036": "Cell Count",
+    "B037": "Cell Voltages",
     "B038": "Environmental Temperature",
-    "B039": "Battery Temperature",
+    "B039": "Minimum Cell Temperature",
     "B040": "PCBA Temperature",
+    "B041": "Temperature Sensor Count",
+    "B042": "Cell Temperatures",
     "B043": "Battery Current",
+    "B045": "State of Health",
+    "B046": "Full Charge Capacity",
+    "B047": "Remaining Capacity",
+    "B048": "Cycle Count",
+    "B107": "Charge FET (probable)",
+    "B108": "Discharge FET (probable)",
+    "B111": "Unknown B111",
     "B145": "Hardware Version",
     "B146": "BMS Code",
-    "B148": "Firmware Version",
-    "B183": "Heating Control Switch",
     "B147": "Cell Configuration",
+    "B148": "BMS Firmware Version",
+    "B183": "Heating Control Switch",
+    "L023": "Logger Firmware Version",
+    "L024": "Logger Uptime",
 }
