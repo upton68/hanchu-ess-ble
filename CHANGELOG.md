@@ -9,15 +9,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Added
 - **More battery pack sensors** (issue #38), from registers identified and
   cross-checked on real packs:
-  - Cell voltages: **Minimum Cell Voltage**, **Maximum Cell Voltage** and
-    **Cell Voltage Spread** (mV), with every cell's voltage and the lowest
-    and highest cells as attributes of the spread sensor.
-  - Cell temperatures: **Maximum Cell Temperature** and **Cell
-    Temperature Spread**, with every reading as an attribute.
+  - Cell voltages: **Min Cell Voltage**, **Max Cell Voltage** and **Cell
+    Voltage Difference** (mV), with every cell's voltage and the lowest and
+    highest cells as attributes of the difference sensor.
+  - Cell temperatures: **Max Cell Temperature** and **Cell Temperature
+    Difference**, with every reading as an attribute.
   - **Remaining Capacity** (Ah), **Lifetime Charge** and **Lifetime
     Discharge** (Ah), and **Lifetime Energy Discharged** (kWh, usable in
     the Energy dashboard).
-  - Diagnostic: **State of Health**, **Full Charge Capacity**, **Cycle
+  - Diagnostic: **Battery SOH**, **Full Charge Capacity**, **Cycle
     Count**, **Design Capacity**, **Cell Count**, **Temperature Sensor
     Count**, **Logger Firmware Version** (the pack's own logger, separate
     from the BMS), **Logger Uptime** and **Unknown B111** (both disabled by
@@ -31,7 +31,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ### Changed
 - Renamed, display name only (entity IDs and history are unchanged unless
   you've renamed them yourself):
-  - Battery **Battery Temperature** → **Minimum Cell Temperature**. It has
+  - Battery **Battery Temperature** → **Min Cell Temperature**. It has
     always been the lowest of the pack's cell temperature sensors.
   - Battery **PCBA Temperature** → **MOS Temperature**, the name Hanchu
     Cloud uses for the same reading.
@@ -39,6 +39,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
     apart from the new Logger Firmware Version.
   - Inverter **DTU Firmware Version** → **Logger Firmware Version**, to
     match the batteries.
+- Battery sensor names follow the [hanchu-ess-ha](https://github.com/upton68/hanchu-ess-ha)
+  cloud integration where both have the same reading.
 - Battery polling is now split in two: live values, cell readings and
   lifetime counters every poll as before, and fixed details plus the
   logger's firmware and uptime on the first poll and then hourly. A

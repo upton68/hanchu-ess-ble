@@ -249,15 +249,15 @@ Each configured battery pack appears as its own device with the following sensor
 | Pack Voltage | Total voltage of that pack (V) |
 | Battery Current | Charge/discharge current for that pack (A) |
 | Remaining Capacity | Charge left in the pack (Ah) |
-| Minimum Cell Temperature | The lowest of the pack's cell temperature sensors (°C). Called **Battery Temperature** before 1.11.0 |
-| Maximum Cell Temperature, Cell Temperature Spread | Highest cell temperature, and the gap between highest and lowest (°C). The spread sensor lists every reading as an attribute |
-| Minimum Cell Voltage, Maximum Cell Voltage | Lowest and highest of the pack's 16 cell voltages (V) |
-| Cell Voltage Spread | Gap between the highest and lowest cell (mV), a measure of cell balance. Lists every cell voltage, and which cells are lowest and highest, as attributes |
+| Min Cell Temperature | The lowest of the pack's cell temperature sensors (°C). Called **Battery Temperature** before 1.11.0 |
+| Max Cell Temperature, Cell Temperature Difference | Highest cell temperature, and the gap between highest and lowest (°C). The difference sensor lists every reading as an attribute |
+| Min Cell Voltage, Max Cell Voltage | Lowest and highest of the pack's 16 cell voltages (V) |
+| Cell Voltage Difference | Gap between the highest and lowest cell (mV), a measure of cell balance. Lists every cell voltage, and which cells are lowest and highest, as attributes |
 | Environmental Temperature | Ambient temperature at the pack (°C) |
 | MOS Temperature | Temperature of the pack's MOS power switches (°C), as Hanchu Cloud reports it. Called **PCBA Temperature** before 1.11.0 |
 | Lifetime Charge, Lifetime Discharge | Total charge in and out of the pack over its life (Ah) |
 | Lifetime Energy Discharged | Total energy out of the pack over its life (kWh). Can be used in the Energy dashboard |
-| State of Health, Full Charge Capacity, Cycle Count | Diagnostic. Health as estimated by the BMS (%), capacity at full charge (Ah), and charge cycles. The BMS counts one cycle per 80% of design capacity discharged |
+| Battery SOH, Full Charge Capacity, Cycle Count | Diagnostic. State of health as estimated by the BMS (%), capacity at full charge (Ah), and charge cycles. The BMS counts one cycle per 80% of design capacity discharged |
 | Design Capacity, Cell Count, Temperature Sensor Count | Diagnostic. Fixed details of the pack |
 | Charge FET (probable), Discharge FET (probable) | Diagnostic binary sensors. Probably whether the BMS is allowing charge and discharge; on in normal use. Their meaning hasn't been confirmed yet, hence "(probable)" |
 | Serial Number, Hardware Version, BMS Firmware Version | Diagnostic identification fields. **BMS Firmware Version** was called **Firmware Version** before 1.11.0. Also shown on the battery's device card, with the firmware's build date |

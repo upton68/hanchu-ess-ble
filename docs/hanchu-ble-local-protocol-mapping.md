@@ -102,7 +102,7 @@ Unlike P/L-codes, which are read from the inverter's own BLE connection, B-codes
 | B034 | Battery SoC | State of charge, direct from the pack's own BMS | % | Matches the official app's per-pack SoC reading directly — no scale factor needed, unlike the inverter's P071 |
 | B035 | Battery Pack Voltage | | V | |
 | B038 | Environmental Temperature | Ambient temperature at the pack | °C | |
-| B039 | Minimum Cell Temperature | Lowest of the B042 cell temperatures | °C | Always equals min(B042). Exposed as Battery Temperature before 1.11.0 |
+| B039 | Min Cell Temperature | Lowest of the B042 cell temperatures | °C | Always equals min(B042). Exposed as Battery Temperature before 1.11.0 |
 | B040 | MOS Temperature | Temperature of the MOS power switches | °C | Matches the MOS temperature in Hanchu Cloud. Exposed as PCBA Temperature before 1.11.0 |
 | B043 | Battery Current | Charge/discharge current for that pack | A | Sign convention: negative observed while discharging in testing |
 | B145 | Hardware Version | | | e.g. T37 |
@@ -119,7 +119,7 @@ Unlike P/L-codes, which are read from the inverter's own BLE connection, B-codes
 | B037 | Cell Voltages | One per cell | V | List of strings; sum matches B035 |
 | B041 | Temperature Sensor Count | | | 4 |
 | B042 | Cell Temperatures | One per sensor | °C | List of strings |
-| B045 | State of Health | Estimated by the BMS | % | B046 still equals B029 at 98% |
+| B045 | Battery SOH | Estimated by the BMS | % | B046 still equals B029 at 98% |
 | B046 | Full Charge Capacity | | Ah | |
 | B047 | Remaining Capacity | | Ah | |
 | B048 | Cycle Count | One cycle per 80% of B029 discharged | | |

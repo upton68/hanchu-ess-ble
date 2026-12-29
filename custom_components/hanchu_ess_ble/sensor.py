@@ -423,7 +423,7 @@ BATTERY_REGISTER_SENSORS: dict[str, SensorEntityDescription] = {
     # B042 cell temperatures. Same unique_id, so history carries over.
     "B039": _register_description(
         key="B039",
-        name="Minimum Cell Temperature",
+        name="Min Cell Temperature",
         device_class=SensorDeviceClass.TEMPERATURE,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
         state_class=SensorStateClass.MEASUREMENT,
@@ -507,7 +507,7 @@ BATTERY_REGISTER_SENSORS: dict[str, SensorEntityDescription] = {
     ),
     "B045": _register_description(
         key="B045",
-        name="State of Health",
+        name="Battery SOH",
         icon="mdi:battery-heart-variant",
         native_unit_of_measurement=PERCENTAGE,
         state_class=SensorStateClass.MEASUREMENT,
@@ -1005,9 +1005,9 @@ class HanchuCellSensorDescription(SensorEntityDescription):
     """A statistic over one battery's per-cell list register."""
 
     register: str
-    statistic: str  # "min", "max" or "spread"
+    statistic: str  # "min", "max" or "difference"
     scale: float = 1.0
-    # Spread sensors carry the full list, and which cells are lowest and
+    # Difference sensors carry the full list, and which cells are lowest and
     # highest, as attributes; the list is too long for 16 separate entities.
     list_attribute: str | None = None
 
@@ -1015,7 +1015,7 @@ class HanchuCellSensorDescription(SensorEntityDescription):
 BATTERY_CELL_SENSORS: tuple[HanchuCellSensorDescription, ...] = (
     HanchuCellSensorDescription(
         key="cell_voltage_min",
-        name="Minimum Cell Voltage",
+        name="Min Cell Voltage",
         register="B037",
         statistic="min",
         device_class=SensorDeviceClass.VOLTAGE,
@@ -1025,7 +1025,7 @@ BATTERY_CELL_SENSORS: tuple[HanchuCellSensorDescription, ...] = (
     ),
     HanchuCellSensorDescription(
         key="cell_voltage_max",
-        name="Maximum Cell Voltage",
+        name="Max Cell Voltage",
         register="B037",
         statistic="max",
         device_class=SensorDeviceClass.VOLTAGE,
@@ -1034,10 +1034,10 @@ BATTERY_CELL_SENSORS: tuple[HanchuCellSensorDescription, ...] = (
         suggested_display_precision=3,
     ),
     HanchuCellSensorDescription(
-        key="cell_voltage_spread",
-        name="Cell Voltage Spread",
+        key="cell_voltage_difference",
+        name="Cell Voltage Difference",
         register="B037",
-        statistic="spread",
+        statistic="difference",
         scale=1000.0,  # V -> mV, the usual unit for cell imbalance
         icon="mdi:scale-unbalanced",
         device_class=SensorDeviceClass.VOLTAGE,
@@ -1046,10 +1046,10 @@ BATTERY_CELL_SENSORS: tuple[HanchuCellSensorDescription, ...] = (
         suggested_display_precision=0,
         list_attribute="cell_voltages",
     ),
-    # The minimum cell temperature is B039 itself (Minimum Cell Temperature).
+    # The minimum cell temperature is B039 itself (Min Cell Temperature).
     HanchuCellSensorDescription(
         key="cell_temperature_max",
-        name="Maximum Cell Temperature",
+        name="Max Cell Temperature",
         register="B042",
         statistic="max",
         device_class=SensorDeviceClass.TEMPERATURE,
@@ -1058,10 +1058,10 @@ BATTERY_CELL_SENSORS: tuple[HanchuCellSensorDescription, ...] = (
         suggested_display_precision=1,
     ),
     HanchuCellSensorDescription(
-        key="cell_temperature_spread",
-        name="Cell Temperature Spread",
+        key="cell_temperature_difference",
+        name="Cell Temperature Difference",
         register="B042",
-        statistic="spread",
+        statistic="difference",
         icon="mdi:thermometer-lines",
         device_class=SensorDeviceClass.TEMPERATURE_DELTA,
         native_unit_of_measurement=UnitOfTemperature.CELSIUS,
@@ -1073,7 +1073,7 @@ BATTERY_CELL_SENSORS: tuple[HanchuCellSensorDescription, ...] = (
 
 
 class HanchuBatteryCellSensor(HanchuBatteryCoordinatorEntity, SensorEntity):
-    """Minimum, maximum or spread of a battery's per-cell readings."""
+    """Min, max or difference of a battery's per-cell readings."""
 
     entity_description: HanchuCellSensorDescription
 

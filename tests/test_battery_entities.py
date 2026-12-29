@@ -23,19 +23,19 @@ def _battery_state(harness, platform, suffix):
 async def test_cell_voltage_statistics(harness):
     assert float(_battery_state(harness, "sensor", "cell_voltage_min").state) == 3.328
     assert float(_battery_state(harness, "sensor", "cell_voltage_max").state) == 3.341
-    spread = _battery_state(harness, "sensor", "cell_voltage_spread")
-    assert float(spread.state) == 13.0  # mV
-    assert spread.attributes["unit_of_measurement"] == "mV"
-    assert len(spread.attributes["cell_voltages"]) == 16
-    assert spread.attributes["lowest_cell"] == 16
-    assert spread.attributes["highest_cell"] == 14
+    difference = _battery_state(harness, "sensor", "cell_voltage_difference")
+    assert float(difference.state) == 13.0  # mV
+    assert difference.attributes["unit_of_measurement"] == "mV"
+    assert len(difference.attributes["cell_voltages"]) == 16
+    assert difference.attributes["lowest_cell"] == 16
+    assert difference.attributes["highest_cell"] == 14
 
 
 async def test_cell_temperature_statistics(harness):
     assert float(_battery_state(harness, "sensor", "cell_temperature_max").state) == 14.8
-    spread = _battery_state(harness, "sensor", "cell_temperature_spread")
-    assert float(spread.state) == 0.5
-    assert spread.attributes["cell_temperatures"] == [14.3, 14.8, 14.3, 14.5]
+    difference = _battery_state(harness, "sensor", "cell_temperature_difference")
+    assert float(difference.state) == 0.5
+    assert difference.attributes["cell_temperatures"] == [14.3, 14.8, 14.3, 14.5]
     # The minimum is B039 itself.
     assert float(_battery_state(harness, "sensor", "b039").state) == 14.3
 
@@ -68,7 +68,7 @@ async def test_logger_firmware_shown_and_uptime_off_by_default(harness):
 async def test_renamed_entities_keep_their_unique_ids(harness):
     registry = er.async_get(harness.hass)
     names = {
-        ("sensor", "b039", BATTERY): "Minimum Cell Temperature",
+        ("sensor", "b039", BATTERY): "Min Cell Temperature",
         ("sensor", "b148", BATTERY): "BMS Firmware Version",
         ("sensor", "b040", BATTERY): "MOS Temperature",
         ("sensor", "l023", INVERTER): "Logger Firmware Version",
