@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-29
+
+> Restart Home Assistant after updating: this release adds a new
+> platform (binary sensors), which a reload doesn't pick up.
+
 ### Added
 - **More battery pack sensors** (issue #38), from registers identified and
   cross-checked on real packs:
