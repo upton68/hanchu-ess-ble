@@ -175,8 +175,8 @@ Note that this confirmation prompt is a Lovelace-level safeguard only — it pro
 ### Battery Heating (L108 / L114 / B183)
 
 > ℹ️ **Only for systems with heated battery packs.** These entities are created for everyone but **disabled by default**. If your batteries don't have built-in heating, leave them disabled, because they won't do anything useful. In Hanchu's own configuration, the battery heating setting is offered for these battery models: HOME-ESS-LV-5.12K-M, HOME-ESS-LV-9.4K-H, POLA-16L-P-4G and POLA-16L-P.
-
-> ⚠️ **Removed from Hanchu's app (December 2026).** Hanchu have removed the battery preheating switch from their app and web console. Their reason isn't known yet. The setting (L108) can still be read and written over Bluetooth, so this integration still offers it. Until Hanchu explain, we suggest leaving it at its current value rather than changing it. Removing a switch from the app doesn't turn the heating off: whatever L108 is set to stays in effect. This note will be updated once the reason is known.
+>
+> ⚠️ **Back in Hanchu's app (4.1.7, January 2027).** Hanchu removed the battery preheating switch from their app and web console in December 2026, and it has returned in app version 4.1.7 as "Smart Preheating". They haven't explained either change. Testing confirms it uses the same setting as this integration's Intelligent Battery Preheating switch (L108): changing it in one place updates the other. We've asked Hanchu for details and will update this note when they reply.
 
 Battery heating is controlled in two places, and both need to be on for heating to work:
 
